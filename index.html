@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>家庭体温记录助手</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #ca8a04;
+      --danger: #dc2626;
+      --border: #e5e7eb;
+      --shadow: 0 10px 25px rgba(0,0,0,0.06);
+      --radius: 16px;
+      --tap-min: 44px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      max-width: 100vw;
+      padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      margin-top: max(16px, env(safe-area-inset-top, 0px));
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-bottom: 32px;
+      width: 100%;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.25rem, 5vw, 1.875rem);
+      margin-bottom: 18px;
+      text-align: center;
+      line-height: 1.35;
+      padding: 0 4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 14px;
+      line-height: 1.55;
+      padding: 0 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      border: 1px solid var(--border);
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .card h2 {
+      font-size: clamp(1.05rem, 3.5vw, 1.25rem);
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      max-width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.2s;
+      min-height: var(--tap-min);
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    @media (hover: none) {
+      button:active {
+        opacity: 0.92;
+      }
+    }
+
+    .btn-secondary {
+      background: #64748b;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .btn-success {
+      background: var(--success);
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+      /* margin-top: -6px; */
+      margin-bottom: 10px;
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .member-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .member-row .chip-main {
+      flex: 1 1 120px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .member-row .chip-main:hover {
+      color: var(--primary);
+    }
+
+    .member-row .chip-main.active {
+      color: var(--primary);
+    }
+
+    .member-row .mini-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .member-row .mini-actions button {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      min-height: 40px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 800px;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-normal {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-low {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-high {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      min-height: 40px;
+    }
+
+    .pagination {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pagination button {
+      width: auto;
+      margin: 0;
+      padding: 10px 16px;
+      min-width: 88px;
+    }
+
+    #pageInfo {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      min-width: min(100%, 200px);
+    }
+
+    .analysis-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f0f4ff;
+      border: 1px solid #c7d2fe;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: -4px;
+      margin-bottom: 10px;
+    }
+
+    .danger-text { color: var(--danger); font-weight: 700; }
+    .warning-text { color: #b45309; font-weight: 700; }
+    .success-text { color: var(--success); font-weight: 700; }
+
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .chart-shell {
+      position: relative;
+      min-height: 220px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .chart-shell canvas {
+      max-height: min(320px, 55vh);
+      width: 100% !important;
+    }
+
+    #chartEmptyOverlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 16px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+
+    .custom-range-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .custom-range-panel.visible {
+      display: block;
+    }
+
+    .custom-range-panel .row {
+      margin-bottom: 0;
+    }
+
+    .custom-range-panel button {
+      width: auto;
+      margin-top: 4px;
+    }
+
+    .inline-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .inline-btns button {
+      width: auto;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 1100px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      table {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding-left: max(12px, env(safe-area-inset-left, 0px));
+        padding-right: max(12px, env(safe-area-inset-right, 0px));
+        max-width: 100%;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 14px;
+        overflow-x: hidden;
+      }
+
+      input, select, textarea {
+        font-size: 16px;
+        max-width: 100%;
+      }
+
+      .inline-btns {
+        flex-direction: column;
+      }
+
+      .inline-btns button {
+        width: 100%;
+      }
+
+      .member-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .member-row .chip-main {
+        flex: none;
+        padding: 8px 0;
+      }
+
+      .member-row .mini-actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .member-row .mini-actions button {
+        flex: 1;
+        min-width: 0;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 8px 6px;
+      }
+
+      .pagination {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+      }
+
+      .pagination button {
+        width: 100%;
+      }
+
+      #pageInfo {
+        order: -1;
+        margin-right: 0;
+        text-align: center;
+        margin-bottom: 4px;
+      }
+
+      .custom-range-panel button {
+        width: 100%;
+      }
+
+      .chart-shell {
+        min-height: 200px;
+        max-width: 100%;
+      }
+
+      .analysis-box {
+        font-size: 13px;
+        padding: 12px;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+    }
+
+    @media (max-width: 400px) {
+      th {
+        font-size: 11px;
+      }
+
+      .status-tag {
+        font-size: 11px;
+        padding: 3px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌡️ 家庭条件体温记录助手</h1>
+    <div class="subtitle">实时记录体温、管理成员档案、按时间查看趋势与健康分析（数据保存在本机浏览器）</div>
+
+    <div class="grid">
+      <!-- 左侧 -->
+      <div>
+        <div class="card" style="margin-top: 20px;">
+          <h2>① 添加体温记录</h2>
+
+          <label for="recordMember">选择成员</label>
+          <select id="recordMember"></select>
+
+          <div class="row">
+            <div>
+              <label for="recordDate">记录日期</label>
+              <input type="date" id="recordDate" />
+            </div>
+            <div>
+              <label for="recordTime">记录时间</label>
+              <input type="time" id="recordTime" step="60" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="recordTemp">体温（℃）</label>
+              <input type="number" step="0.1" id="recordTemp" min="30" max="45" placeholder="例如：38.2" />
+            </div>
+            <div>
+              <label for="recordStatus">状态（随体温自动填写，可改）</label>
+              <select id="recordStatus">
+                <option value="正常">正常</option>
+                <option value="低热">低热</option>
+                <option value="高热">高热</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="measureMethod">测量方式</label>
+              <select id="measureMethod">
+                <option value="腋温">腋温</option>
+                <option value="耳温" selected>耳温</option>
+                <option value="额温">额温</option>
+                <option value="口温">口温</option>
+                <option value="肛温">肛温</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div>
+              <label for="medicineTaken">是否已服退烧药</label>
+              <select id="medicineTaken">
+                <option value="否" selected>否</option>
+                <option value="是">是</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="recordSymptoms">当时症状</label>
+          <textarea id="recordSymptoms" placeholder="例如：咳嗽、怕冷、出汗、乏力等（可选）"></textarea>
+
+          <label for="recordNote">备注（可选）</label>
+          <textarea id="recordNote" placeholder="例如：刚洗澡后测量 / 午睡后 / 服药后1小时"></textarea>
+
+          <div class="inline-btns">
+            <button type="button" class="btn-success" onclick="saveRecord()">保存体温记录</button>
+            <button type="button" class="btn-secondary" onclick="resetRecordForm()">清空表单</button>
+          </div>
+
+          <div class="footer-note">
+            规则：＜37.8℃ 正常；37.8℃~38.5℃ 低热；＞38.5℃ 高热。数据存于 localStorage，清除浏览器数据会丢失。
+          </div>
+        </div>
+
+          <div class="card">
+          <h2>② 家庭成员</h2>
+
+          <label for="memberName">成员姓名</label>
+          <input type="text" id="memberName" placeholder="例如：妈妈 / 宝宝 / 爸爸" autocomplete="name" />
+
+          <div class="row">
+            <div>
+              <label for="memberAge">年龄</label>
+              <input type="number" id="memberAge" min="0" max="120" placeholder="例如：5" />
+            </div>
+            <div>
+              <label for="memberGender">性别</label>
+              <select id="memberGender">
+                <option value="">请选择</option>
+                <option value="男">男</option>
+                <option value="女">女</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="memberCondition">基础疾病 / 慢性病</label>
+          <input type="text" id="memberCondition" placeholder="例如：哮喘 / 无 / 鼻炎" />
+
+          <label for="memberCurrentStatus">当前健康 / 症状</label>
+          <textarea id="memberCurrentStatus" placeholder="例如：咳嗽、流鼻涕、精神一般、食欲下降等"></textarea>
+
+          <div class="inline-btns">
+            <button type="button" onclick="saveMember()">保存成员</button>
+            <button type="button" class="btn-secondary" onclick="cancelMemberEdit()">取消编辑</button>
+          </div>
+          <p class="small" id="memberEditHint" style="display:none;">正在编辑已有成员，保存将更新档案。</p>
+
+          <div class="small">已保存成员（点击姓名快速用于录入与图表；可编辑或删除）</div>
+          <div class="member-list" id="memberList"></div>
+        </div>
+
+      </div>
+
+      <!-- 右侧 -->
+      <div style="overflow: hidden;">
+        <div class="card">
+          <h2>③ 体温记录表</h2>
+          <p class="small" style="margin-top:-8px;">每页最多 5 条，按时间倒序。支持编辑、删除。</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>成员</th>
+                  <th>日期</th>
+                  <th>时间</th>
+                  <th>℃</th>
+                  <th>状态</th>
+                  <th>方式</th>
+                  <th>退烧药</th>
+                  <th>症状</th>
+                  <th>备注</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="recordTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <button type="button" onclick="prevPage()">上一页</button>
+            <span id="pageInfo">第 1 页 / 共 1 页</span>
+            <button type="button" onclick="nextPage()">下一页</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <h2>④ 体温趋势</h2>
+
+          <div class="row">
+            <div>
+              <label for="chartMember">查看成员</label>
+              <select id="chartMember" onchange="onChartMemberChange()"></select>
+            </div>
+            <div>
+              <label for="timeRange">时间范围</label>
+              <select id="timeRange" onchange="onTimeRangeChange()">
+                <option value="12h" selected>近 12 小时（默认）</option>
+                <option value="1d">近 24 小时 / 一天</option>
+                <option value="7d">近一周</option>
+                <option value="30d">近一月</option>
+                <option value="365d">近一年</option>
+                <option value="custom">自定义时间段</option>
+                <option value="all">全部</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="customRangePanel" class="custom-range-panel">
+            <div class="row">
+              <div>
+                <label for="customStart">开始时间</label>
+                <input type="datetime-local" id="customStart" step="60" />
+              </div>
+              <div>
+                <label for="customEnd">结束时间</label>
+                <input type="datetime-local" id="customEnd" step="60" />
+              </div>
+            </div>
+            <button type="button" class="btn-success" onclick="applyCustomRange()">应用自定义范围</button>
+          </div>
+
+          <div class="hint">
+            测点颜色：绿色（＜37.8℃）｜黄色（37.8℃~38.5℃）｜红色（＞38.5℃）；折线段颜色按相邻两点中较高体温分档着色。
+          </div>
+
+          <div class="chart-shell">
+            <canvas id="tempChart" aria-label="体温折线图"></canvas>
+            <div id="chartEmptyOverlay"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+          <h2>⑤ 健康分析</h2>
+          <div class="analysis-box" id="analysisBox">
+            添加成员并录入体温后，将在此处根据所选成员与时间范围自动生成分析摘要。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ---------- 常量与阈值（℃）----------
+    var TH_LOW = 37.8;
+    var TH_HIGH = 38.5;
+
+    // ---------- 状态 ----------
+    var LS_MEMBERS = 'familyMembers';
+    var LS_RECORDS = 'temperatureRecords';
+
+    var members = [];
+    var records = [];
+    try {
+      members = JSON.parse(localStorage.getItem(LS_MEMBERS) || '[]');
+      records = JSON.parse(localStorage.getItem(LS_RECORDS) || '[]');
+    } catch (e) {
+      members = [];
+      records = [];
+    }
+
+    var currentPage = 1;
+    var pageSize = 5;
+    var editingRecordId = null;
+    var editingMemberId = null;
+    var tempChart = null;
+    /** 自定义时间窗（由「应用」按钮设置）；null 表示跟随下拉框预设 */
+    var customWindow = null;
+
+    // ---------- 首次加载：演示数据 ----------
+    function seedDemoIfEmpty() {
+      if (members.length > 0 || records.length > 0) return;
+
+      var now = Date.now();
+      var h = 3600000;
+      var m1 = { id: genId(), name: '演示-爸爸', age: '36', gender: '男', condition: '过敏性鼻炎', currentStatus: '略鼻塞' };
+      var m2 = { id: genId(), name: '演示-宝宝', age: '5', gender: '女', condition: '无', currentStatus: '精神尚可' };
+      members = [m1, m2];
+
+      function pushRec(memberName, hoursAgo, temp, note) {
+        var t = new Date(now - hoursAgo * h);
+        var d = t.toISOString().slice(0, 10);
+        var tm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+        records.push({
+          id: genId(),
+          memberName: memberName,
+          date: d,
+          time: tm,
+          dateTime: t.toISOString(),
+          temp: temp,
+          status: getStatusByTemp(temp),
+          measureMethod: '耳温',
+          medicineTaken: '否',
+          symptoms: '',
+          note: note || ''
+        });
+      }
+
+      pushRec(m1.name, 2, 37.2, '晨起');
+      pushRec(m1.name, 8, 37.9, '');
+      pushRec(m1.name, 14, 38.1, '');
+      pushRec(m1.name, 26, 36.9, '');
+      pushRec(m2.name, 1, 38.3, '');
+      pushRec(m2.name, 5, 37.6, '');
+      pushRec(m2.name, 11, 38.0, '');
+      pushRec(m2.name, 22, 36.8, '');
+
+      saveToLocal();
+    }
+
+    function genId() {
+      return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function saveToLocal() {
+      localStorage.setItem(LS_MEMBERS, JSON.stringify(members));
+      localStorage.setItem(LS_RECORDS, JSON.stringify(records));
+    }
+
+    function memberById(id) {
+      return members.find(function (m) { return m.id === id; });
+    }
+
+    function memberByName(name) {
+      return members.find(function (m) { return m.name === name; });
+    }
+
+    // ---------- 成员 ----------
+    function saveMember() {
+      var name = document.getElementById('memberName').value.trim();
+      var age = document.getElementById('memberAge').value.trim();
+      var gender = document.getElementById('memberGender').value;
+      var condition = document.getElementById('memberCondition').value.trim();
+      var currentStatus = document.getElementById('memberCurrentStatus').value.trim();
+
+      if (!name) {
+        alert('请输入成员姓名');
+        return;
+      }
+
+      if (editingMemberId) {
+        var ex = memberById(editingMemberId);
+        if (!ex) {
+          editingMemberId = null;
+        } else {
+          var conflict = members.find(function (m) {
+            return m.id !== editingMemberId && m.name === name;
+          });
+          if (conflict) {
+            alert('该姓名已被其他成员使用，请换一个姓名。');
+            return;
+          }
+          var oldName = ex.name;
+          ex.name = name;
+          ex.age = age;
+          ex.gender = gender;
+          ex.condition = condition;
+          ex.currentStatus = currentStatus;
+          if (oldName !== name) {
+            records.forEach(function (r) {
+              if (r.memberName === oldName) r.memberName = name;
+            });
+          }
+          saveToLocal();
+          cancelMemberEdit();
+          refreshAll();
+          alert('成员档案已更新。');
+          return;
+        }
+      }
+
+      var dup = memberByName(name);
+      if (dup) {
+        dup.age = age;
+        dup.gender = gender;
+        dup.condition = condition;
+        dup.currentStatus = currentStatus;
+        saveToLocal();
+        refreshAll();
+        alert('同名成员已存在，已为您更新其档案。');
+        clearMemberFormOnly();
+        return;
+      }
+
+      members.push({
+        id: genId(),
+        name: name,
+        age: age,
+        gender: gender,
+        condition: condition,
+        currentStatus: currentStatus
+      });
+      saveToLocal();
+      refreshAll();
+      alert('成员已保存。');
+      clearMemberFormOnly();
+    }
+
+    function startEditMember(id) {
+      var m = memberById(id);
+      if (!m) return;
+      editingMemberId = id;
+      document.getElementById('memberName').value = m.name;
+      document.getElementById('memberAge').value = m.age || '';
+      document.getElementById('memberGender').value = m.gender || '';
+      document.getElementById('memberCondition').value = m.condition || '';
+      document.getElementById('memberCurrentStatus').value = m.currentStatus || '';
+      document.getElementById('memberEditHint').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelMemberEdit() {
+      editingMemberId = null;
+      document.getElementById('memberEditHint').style.display = 'none';
+      clearMemberFormOnly();
+    }
+
+    function clearMemberFormOnly() {
+      document.getElementById('memberName').value = '';
+      document.getElementById('memberAge').value = '';
+      document.getElementById('memberGender').value = '';
+      document.getElementById('memberCondition').value = '';
+      document.getElementById('memberCurrentStatus').value = '';
+    }
+
+    function deleteMember(id) {
+      var m = memberById(id);
+      if (!m) return;
+      if (!confirm('确定删除成员「' + m.name + '」？其全部体温记录将一并删除。')) return;
+      members = members.filter(function (x) { return x.id !== id; });
+      records = records.filter(function (r) { return r.memberName !== m.name; });
+      saveToLocal();
+      if (editingMemberId === id) cancelMemberEdit();
+      refreshAll();
+    }
+
+    function selectMemberForRecordAndChart(name) {
+      document.getElementById('recordMember').value = name;
+      document.getElementById('chartMember').value = name;
+      highlightActiveInList(name);
+      renderChartAndAnalysis();
+    }
+
+    function highlightActiveInList(name) {
+      document.querySelectorAll('.member-row .chip-main').forEach(function (el) {
+        el.classList.toggle('active', el.getAttribute('data-name') === name);
+      });
+    }
+
+    function renderMemberList() {
+      var box = document.getElementById('memberList');
+      box.innerHTML = '';
+      if (members.length === 0) {
+        box.innerHTML = '<div class="small">暂无成员，请先添加。</div>';
+        return;
+      }
+
+      var chartVal = document.getElementById('chartMember').value;
+
+      members.forEach(function (member) {
+        var row = document.createElement('div');
+        row.className = 'member-row';
+
+        var main = document.createElement('div');
+        main.className = 'chip-main' + (chartVal === member.name ? ' active' : '');
+        main.setAttribute('data-name', member.name);
+        main.textContent = member.name + '（' + (member.age || '-') + '岁）';
+        main.onclick = function () {
+          selectMemberForRecordAndChart(member.name);
+        };
+
+        var actions = document.createElement('div');
+        actions.className = 'mini-actions';
+
+        var bEdit = document.createElement('button');
+        bEdit.type = 'button';
+        bEdit.className = 'btn-secondary';
+        bEdit.textContent = '编辑';
+        bEdit.onclick = function (e) {
+          e.stopPropagation();
+          startEditMember(member.id);
+        };
+
+        var bDel = document.createElement('button');
+        bDel.type = 'button';
+        bDel.className = 'btn-danger';
+        bDel.textContent = '删除';
+        bDel.onclick = function (e) {
+          e.stopPropagation();
+          deleteMember(member.id);
+        };
+
+        actions.appendChild(bEdit);
+        actions.appendChild(bDel);
+        row.appendChild(main);
+        row.appendChild(actions);
+        box.appendChild(row);
+      });
+    }
+
+    // ---------- 下拉刷新 ----------
+    function refreshMemberSelects() {
+      var recordSelect = document.getElementById('recordMember');
+      var chartSelect = document.getElementById('chartMember');
+      var prevR = recordSelect.value;
+      var prevC = chartSelect.value;
+
+      recordSelect.innerHTML = '';
+      chartSelect.innerHTML = '';
+
+      if (members.length === 0) {
+        recordSelect.innerHTML = '<option value="">请先添加成员</option>';
+        chartSelect.innerHTML = '<option value="">请先添加成员</option>';
+        return;
+      }
+
+      members.forEach(function (member) {
+        var o1 = document.createElement('option');
+        o1.value = member.name;
+        o1.textContent = member.name;
+        recordSelect.appendChild(o1);
+        var o2 = document.createElement('option');
+        o2.value = member.name;
+        o2.textContent = member.name;
+        chartSelect.appendChild(o2);
+      });
+
+      if (prevR && memberByName(prevR)) recordSelect.value = prevR;
+      else recordSelect.value = members[0].name;
+
+      if (prevC && memberByName(prevC)) chartSelect.value = prevC;
+      else chartSelect.value = members[0].name;
+    }
+
+    // ---------- 体温：规则 ----------
+    function getStatusByTemp(temp) {
+      if (temp < TH_LOW) return '正常';
+      if (temp <= TH_HIGH) return '低热';
+      return '高热';
+    }
+
+    function getPointColorHex(temp) {
+      if (temp < TH_LOW) return '#16a34a';
+      if (temp <= TH_HIGH) return '#ca8a04';
+      return '#dc2626';
+    }
+
+    function autoSetStatusByTemp() {
+      var temp = parseFloat(document.getElementById('recordTemp').value, 10);
+      if (isNaN(temp)) return;
+      document.getElementById('recordStatus').value = getStatusByTemp(temp);
+    }
+
+    function saveRecord() {
+      var memberName = document.getElementById('recordMember').value;
+      var date = document.getElementById('recordDate').value;
+      var time = document.getElementById('recordTime').value;
+      var temp = parseFloat(document.getElementById('recordTemp').value, 10);
+      var measureMethod = document.getElementById('measureMethod').value || '耳温';
+      var medicineTaken = document.getElementById('medicineTaken').value || '否';
+      var symptoms = document.getElementById('recordSymptoms').value.trim();
+      var note = document.getElementById('recordNote').value.trim();
+
+      if (!memberName) {
+        alert('请先选择成员');
+        return;
+      }
+      if (!date || !time) {
+        alert('请选择日期和时间');
+        return;
+      }
+      if (isNaN(temp)) {
+        alert('请输入有效体温');
+        return;
+      }
+
+      var status = getStatusByTemp(temp);
+      document.getElementById('recordStatus').value = status;
+
+      var dateTime = new Date(date + 'T' + time + ':00');
+      if (isNaN(dateTime.getTime())) {
+        alert('日期或时间无效');
+        return;
+      }
+
+      var recordData = {
+        id: editingRecordId || genId(),
+        memberName: memberName,
+        date: date,
+        time: time.length === 5 ? time : time.slice(0, 5),
+        dateTime: dateTime.toISOString(),
+        temp: temp,
+        status: status,
+        measureMethod: measureMethod,
+        medicineTaken: medicineTaken,
+        symptoms: symptoms,
+        note: note
+      };
+
+      if (editingRecordId) {
+        var idx = records.findIndex(function (r) { return r.id === editingRecordId; });
+        if (idx !== -1) records[idx] = recordData;
+        alert('记录已更新。');
+      } else {
+        records.push(recordData);
+        alert('体温已保存。');
+      }
+
+      records.sort(function (a, b) {
+        return new Date(b.dateTime) - new Date(a.dateTime);
+      });
+
+      saveToLocal();
+      editingRecordId = null;
+      currentPage = 1;
+      refreshAll();
+      resetRecordForm();
+    }
+
+    function resetRecordForm() {
+      editingRecordId = null;
+      setDefaultDateTime();
+      document.getElementById('recordTemp').value = '';
+      document.getElementById('recordStatus').value = '正常';
+      document.getElementById('measureMethod').value = '耳温';
+      document.getElementById('medicineTaken').value = '否';
+      document.getElementById('recordSymptoms').value = '';
+      document.getElementById('recordNote').value = '';
+    }
+
+    function editRecord(id) {
+      var record = records.find(function (r) { return r.id === id; });
+      if (!record) return;
+      editingRecordId = id;
+      document.getElementById('recordMember').value = record.memberName;
+      document.getElementById('recordDate').value = record.date;
+      document.getElementById('recordTime').value = record.time.length === 5 ? record.time : record.time.slice(0, 5);
+      document.getElementById('recordTemp').value = record.temp;
+      document.getElementById('recordStatus').value = record.status;
+      document.getElementById('measureMethod').value = record.measureMethod || '耳温';
+      document.getElementById('medicineTaken').value = record.medicineTaken || '否';
+      document.getElementById('recordSymptoms').value = record.symptoms || '';
+      document.getElementById('recordNote').value = record.note || '';
+      autoSetStatusByTemp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteRecord(id) {
+      if (!confirm('确定删除这条记录？')) return;
+      records = records.filter(function (r) { return r.id !== id; });
+      saveToLocal();
+      var totalPages = Math.max(1, Math.ceil(records.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      renderTable();
+      renderChartAndAnalysis();
+    }
+
+    // ---------- 表格 ----------
+    function renderTable() {
+      var tbody = document.getElementById('recordTableBody');
+      tbody.innerHTML = '';
+
+      if (records.length === 0) {
+        var tr0 = document.createElement('tr');
+        var td0 = document.createElement('td');
+        td0.colSpan = 10;
+        td0.style.textAlign = 'center';
+        td0.style.color = '#6b7280';
+        td0.textContent = '暂无体温记录。';
+        tr0.appendChild(td0);
+        tbody.appendChild(tr0);
+        document.getElementById('pageInfo').textContent = '第 1 页 / 共 1 页（0 条）';
+        return;
+      }
+
+      var sorted = records.slice().sort(function (a, b) {
+        return new Date(b.dateTime) - new Date(a.dateTime);
+      });
+
+      var totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      var start = (currentPage - 1) * pageSize;
+      var pageRecords = sorted.slice(start, start + pageSize);
+
+      pageRecords.forEach(function (record) {
+        var tr = document.createElement('tr');
+
+        function tdText(text) {
+          var td = document.createElement('td');
+          td.textContent = text;
+          return td;
+        }
+
+        tr.appendChild(tdText(record.memberName));
+        tr.appendChild(tdText(record.date));
+        tr.appendChild(tdText(record.time));
+        var tdT = document.createElement('td');
+        var strong = document.createElement('strong');
+        strong.textContent = Number(record.temp).toFixed(1) + '℃';
+        tdT.appendChild(strong);
+        tr.appendChild(tdT);
+
+        var tdSt = document.createElement('td');
+        var tag = document.createElement('span');
+        tag.className = 'status-tag ' + (
+          record.status === '正常' ? 'status-normal' :
+          record.status === '低热' ? 'status-low' : 'status-high'
+        );
+        tag.textContent = record.status;
+        tdSt.appendChild(tag);
+        tr.appendChild(tdSt);
+
+        tr.appendChild(tdText(record.measureMethod || '耳温'));
+        tr.appendChild(tdText(record.medicineTaken || '否'));
+        tr.appendChild(tdText(record.symptoms || '—'));
+        tr.appendChild(tdText(record.note || '—'));
+
+        var tdAct = document.createElement('td');
+        var div = document.createElement('div');
+        div.className = 'actions';
+
+        var b1 = document.createElement('button');
+        b1.type = 'button';
+        b1.textContent = '编辑';
+        b1.onclick = function () { editRecord(record.id); };
+
+        var b2 = document.createElement('button');
+        b2.type = 'button';
+        b2.className = 'btn-danger';
+        b2.textContent = '删除';
+        b2.onclick = function () { deleteRecord(record.id); };
+
+        div.appendChild(b1);
+        div.appendChild(b2);
+        tdAct.appendChild(div);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('pageInfo').textContent =
+        '第 ' + currentPage + ' 页 / 共 ' + totalPages + ' 页（共 ' + sorted.length + ' 条）';
+    }
+
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTable();
+      }
+    }
+
+    function nextPage() {
+      var sorted = records.slice().sort(function (a, b) {
+        return new Date(b.dateTime) - new Date(a.dateTime);
+      });
+      var totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderTable();
+      }
+    }
+
+    // ---------- 图表：时间过滤 ----------
+    function onTimeRangeChange() {
+      var sel = document.getElementById('timeRange').value;
+      var panel = document.getElementById('customRangePanel');
+      if (sel === 'custom') {
+        panel.classList.add('visible');
+        if (!customWindow) initCustomRangeDefaults();
+      } else {
+        panel.classList.remove('visible');
+        customWindow = null;
+      }
+      renderChartAndAnalysis();
+    }
+
+    function onChartMemberChange() {
+      var name = document.getElementById('chartMember').value;
+      highlightActiveInList(name);
+      renderChartAndAnalysis();
+    }
+
+    function initCustomRangeDefaults() {
+      var now = new Date();
+      var start = new Date(now.getTime() - 12 * 3600000);
+      document.getElementById('customStart').value = toDatetimeLocal(start);
+      document.getElementById('customEnd').value = toDatetimeLocal(now);
+    }
+
+    function toDatetimeLocal(d) {
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      return (
+        d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+        'T' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+      );
+    }
+
+    function applyCustomRange() {
+      var a = new Date(document.getElementById('customStart').value);
+      var b = new Date(document.getElementById('customEnd').value);
+      if (isNaN(a) || isNaN(b)) {
+        alert('请填写有效的开始与结束时间');
+        return;
+      }
+      var lo = a <= b ? a : b;
+      var hi = a <= b ? b : a;
+      customWindow = { start: lo, end: hi };
+      document.getElementById('timeRange').value = 'custom';
+      document.getElementById('customRangePanel').classList.add('visible');
+      renderChartAndAnalysis();
+    }
+
+    /**
+     * 按成员名 + 时间范围筛选记录（升序，用于折线图）
+     */
+    function getFilteredRecordsForChart(memberName, rangeKey) {
+      var list = records.filter(function (r) {
+        return r.memberName === memberName;
+      }).sort(function (a, b) {
+        return new Date(a.dateTime) - new Date(b.dateTime);
+      });
+
+      if (rangeKey === 'all') return list;
+
+      var now = new Date();
+
+      if (rangeKey === 'custom' && customWindow) {
+        var ws = customWindow.start.getTime();
+        var we = customWindow.end.getTime();
+        return list.filter(function (r) {
+          var t = new Date(r.dateTime).getTime();
+          return t >= ws && t <= we;
+        });
+      }
+
+      if (rangeKey === 'custom' && !customWindow) {
+        return list.filter(function (r) {
+          return new Date(r.dateTime) >= new Date(now.getTime() - 12 * 3600000);
+        });
+      }
+
+      var ms = 0;
+      switch (rangeKey) {
+        case '12h': ms = 12 * 3600000; break;
+        case '1d': ms = 24 * 3600000; break;
+        case '7d': ms = 7 * 86400000; break;
+        case '30d': ms = 30 * 86400000; break;
+        case '365d': ms = 365 * 86400000; break;
+        default: ms = 12 * 3600000;
+      }
+      var threshold = now.getTime() - ms;
+      return list.filter(function (r) {
+        return new Date(r.dateTime).getTime() >= threshold;
+      });
+    }
+
+    /** 折线段颜色：取相邻两点温度的较高者 */
+    function segmentBorderColor(ctx) {
+      var p0 = ctx.p0.parsed;
+      var p1 = ctx.p1.parsed;
+      if (!p0 || p1 == null || typeof p0.y !== 'number' || typeof p1.y !== 'number') {
+        return '#94a3b8';
+      }
+      var hi = Math.max(p0.y, p1.y);
+      return getPointColorHex(hi);
+    }
+
+    function setChartOverlay(show, message) {
+      var el = document.getElementById('chartEmptyOverlay');
+      if (!show) {
+        el.style.display = 'none';
+        el.textContent = '';
+        return;
+      }
+      el.textContent = message || '';
+      el.style.display = 'flex';
+    }
+
+    function destroyChart() {
+      if (tempChart) {
+        tempChart.destroy();
+        tempChart = null;
+      }
+    }
+
+    function renderChartAndAnalysis() {
+      var memberName = document.getElementById('chartMember').value;
+      var rangeKey = document.getElementById('timeRange').value;
+
+      if (!memberName) {
+        destroyChart();
+        setChartOverlay(true, '请先添加家庭成员。');
+        document.getElementById('analysisBox').innerHTML =
+          '请先添加成员并选择要分析的人。';
+        return;
+      }
+
+      highlightActiveInList(memberName);
+
+      var data = getFilteredRecordsForChart(memberName, rangeKey);
+
+      if (data.length === 0) {
+        destroyChart();
+        setChartOverlay(true, '当前时间范围内暂无记录，请录入体温或调整范围。');
+        document.getElementById('analysisBox').innerHTML =
+          '【' + memberName + '】在当前所选时间范围内暂无体温数据。';
+        return;
+      }
+
+      setChartOverlay(false, '');
+
+      var labels = data.map(function (r) {
+        return r.date + ' ' + r.time;
+      });
+      var temps = data.map(function (r) { return r.temp; });
+      var pointColors = temps.map(getPointColorHex);
+
+      var canvas = document.getElementById('tempChart');
+      var ctx = canvas.getContext('2d');
+      destroyChart();
+
+      tempChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: memberName + ' 体温（℃）',
+            data: temps,
+            borderColor: '#64748b',
+            borderWidth: 2,
+            tension: 0.25,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            pointBackgroundColor: pointColors,
+            pointBorderColor: pointColors,
+            segment: {
+              borderColor: function (c) {
+                return segmentBorderColor(c);
+              }
+            },
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: true },
+            tooltip: {
+              callbacks: {
+                afterLabel: function (context) {
+                  var i = context.dataIndex;
+                  var r = data[i];
+                  if (!r) return '';
+                  return [
+                    '状态：' + r.status,
+                    '方式：' + (r.measureMethod || '耳温'),
+                    '退烧药：' + (r.medicineTaken || '否'),
+                    '症状：' + (r.symptoms || '—')
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              suggestedMin: Math.min.apply(null, temps) - 0.6,
+              suggestedMax: Math.max.apply(null, temps) + 0.6,
+              title: { display: true, text: '体温（℃）' }
+            },
+            x: {
+              ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+            }
+          }
+        }
+      });
+
+      renderAnalysis(memberName, data, rangeKey);
+    }
+
+    // ---------- 分析：趋势、波动、发热程度 ----------
+    function regressionSlopePerHour(temps, dates) {
+      var n = temps.length;
+      if (n < 2) return 0;
+      var t0 = dates[0].getTime();
+      var xs = dates.map(function (d) { return (d.getTime() - t0) / 3600000; });
+      var sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (var i = 0; i < n; i++) {
+        sumX += xs[i];
+        sumY += temps[i];
+        sumXY += xs[i] * temps[i];
+        sumXX += xs[i] * xs[i];
+      }
+      var denom = n * sumXX - sumX * sumX;
+      if (Math.abs(denom) < 1e-9) return 0;
+      return (n * sumXY - sumX * sumY) / denom;
+    }
+
+    function stdDev(arr) {
+      if (arr.length < 2) return 0;
+      var mean = arr.reduce(function (a, b) { return a + b; }, 0) / arr.length;
+      var v = arr.reduce(function (s, x) { return s + (x - mean) * (x - mean); }, 0) / (arr.length - 1);
+      return Math.sqrt(v);
+    }
+
+    function renderAnalysis(memberName, data, rangeKey) {
+      var member = members.find(function (m) { return m.name === memberName; });
+      var box = document.getElementById('analysisBox');
+
+      var temps = data.map(function (r) { return r.temp; });
+      var dates = data.map(function (r) { return new Date(r.dateTime); });
+      var maxTemp = Math.max.apply(null, temps);
+      var minTemp = Math.min.apply(null, temps);
+      var avgTemp = (temps.reduce(function (a, b) { return a + b; }, 0) / temps.length).toFixed(2);
+
+      var latest = data[data.length - 1];
+      var highFeverCount = temps.filter(function (t) { return t > TH_HIGH; }).length;
+      var lowFeverCount = temps.filter(function (t) { return t >= TH_LOW && t <= TH_HIGH; }).length;
+      var normalCount = temps.filter(function (t) { return t < TH_LOW; }).length;
+
+      var slope = regressionSlopePerHour(temps, dates);
+      var sd = stdDev(temps);
+
+      var patternDetail = '';
+      if (temps.length < 2) {
+        patternDetail = '区间内仅有 1 次测量，尚不足以判断波动或连续趋势。';
+      } else if (sd >= 0.35 && Math.abs(slope) < 0.08) {
+        patternDetail =
+          '体温在区间内波动较明显（标准差约 ' + sd.toFixed(2) + '℃），整体升降不突出，属<strong>波动型</strong>。';
+      } else if (slope > 0.12) {
+        patternDetail =
+          '整体呈<strong>上升</strong>趋势（约 ' + slope.toFixed(2) + ' ℃/小时），需继续观察是否持续发热。';
+      } else if (slope < -0.12) {
+        patternDetail =
+          '整体呈<strong>下降 / 好转</strong>趋势（约 ' + Math.abs(slope).toFixed(2) + ' ℃/小时），若辅以精神状态改善更积极。';
+      } else {
+        patternDetail =
+          '体温变化幅度相对<strong>平稳</strong>，未出现剧烈持续升/降。';
+      }
+
+      var overviewTrend = '';
+      if (temps.length >= 2) {
+        var diff = temps[temps.length - 1] - temps[0];
+        if (diff >= 0.4) overviewTrend = '从区间首条到末条：总体<strong>走高</strong>。';
+        else if (diff <= -0.4) overviewTrend = '从区间首条到末条：总体<strong>走低</strong>。';
+        else overviewTrend = '从区间首条到末条：高低变化<strong>不大</strong>。';
+      }
+
+      var feverLevel = '';
+      if (maxTemp < TH_LOW) {
+        feverLevel = '本区间内峰值仍属<strong>正常体温</strong>，未见发热档。';
+      } else if (maxTemp <= TH_HIGH) {
+        feverLevel =
+          '曾出现<strong>低热</strong>（峰值 ' + maxTemp.toFixed(1) + '℃），注意休息与补水，观察症状变化。';
+      } else {
+        feverLevel =
+          '曾达到<strong>高热</strong>（峰值 ' + maxTemp.toFixed(1) + '℃），若持续或精神差请及时就医评估。';
+      }
+
+      var warning = '';
+      if (maxTemp > 39) {
+        warning = '<div class="danger-text">⚠️ 峰值超过 39℃，属于较高热，请密切观察并视情况就医。</div>';
+      } else if (maxTemp > TH_HIGH) {
+        warning = '<div class="warning-text">⚠️ 存在高热记录，请关注饮水、呼吸、意识及退热措施效果。</div>';
+      } else {
+        warning = '<div class="success-text">✓ 所选范围内未见超过 38.5℃ 的高热峰值。</div>';
+      }
+
+      var medNote = '';
+      var lm = latest.medicineTaken || '否';
+      if (lm === '是') {
+        medNote = '最近一次记录为<strong>已服退烧药</strong>，读数可能受药物影响，请结合服药时间解读。';
+      } else {
+        medNote = '最近一次为<strong>未服退烧药</strong>（或未标注为已服），更接近自然状态下体温参考。';
+      }
+
+      var rangeTextMap = {
+        '12h': '近 12 小时',
+        '1d': '近 24 小时',
+        '7d': '近一周',
+        '30d': '近一月',
+        '365d': '近一年',
+        'custom': '自定义时间段',
+        'all': '全部记录'
+      };
+
+      var memberInfo = '';
+      if (member) {
+        memberInfo =
+          '<div><strong>档案摘要：</strong>' +
+          member.name + '，' + (member.age || '—') + ' 岁，' + (member.gender || '—') +
+          '；慢性病：' + (member.condition || '无/未填') +
+          '；当前状况：' + (member.currentStatus || '无/未填') +
+          '。</div>';
+      }
+
+      box.innerHTML =
+        '<div><strong>【' + memberName + '】' + (rangeTextMap[rangeKey] || '当前范围') + ' — 健康分析</strong></div>' +
+        memberInfo +
+        '<div>共 <strong>' + data.length + '</strong> 条记录；最新 <strong>' + latest.temp.toFixed(1) + '℃</strong>（' + latest.date + ' ' + latest.time + '）。</div>' +
+        '<div><strong>最高</strong> ' + maxTemp.toFixed(1) + '℃ ｜ <strong>最低</strong> ' + minTemp.toFixed(1) + '℃ ｜ <strong>平均</strong> ' + avgTemp + '℃</div>' +
+        '<div>正常 ' + normalCount + ' 次 ｜ 低热 ' + lowFeverCount + ' 次 ｜ 高热 ' + highFeverCount + ' 次</div>' +
+        '<div>' + overviewTrend + '</div>' +
+        '<div><strong>模式判断：</strong>' + patternDetail + '</div>' +
+        '<div><strong>发热情况：</strong>' + feverLevel + '</div>' +
+        '<div>最近测量方式：<strong>' + (latest.measureMethod || '耳温') + '</strong>；退烧药：<strong>' + (latest.medicineTaken || '否') + '</strong></div>' +
+        '<div>' + medNote + '</div>' +
+        warning +
+        '<div style="margin-top:10px;color:#6b7280;font-size:13px;">提示：以上仅为家庭记录辅助说明，不能替代医生诊疗。</div>';
+    }
+
+    // ---------- 初始化 ----------
+    function setDefaultDateTime() {
+      var now = new Date();
+      document.getElementById('recordDate').value = now.toISOString().slice(0, 10);
+      document.getElementById('recordTime').value =
+        String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    function refreshAll() {
+      seedDemoIfEmpty();
+      refreshMemberSelects();
+      renderMemberList();
+      renderTable();
+      var sel = document.getElementById('timeRange').value;
+      var panel = document.getElementById('customRangePanel');
+      if (sel === 'custom') panel.classList.add('visible');
+      else panel.classList.remove('visible');
+      renderChartAndAnalysis();
+    }
+
+    window.saveMember = saveMember;
+    window.cancelMemberEdit = cancelMemberEdit;
+    window.saveRecord = saveRecord;
+    window.resetRecordForm = resetRecordForm;
+    window.prevPage = prevPage;
+    window.nextPage = nextPage;
+    window.applyCustomRange = applyCustomRange;
+    window.onChartMemberChange = onChartMemberChange;
+    window.onTimeRangeChange = onTimeRangeChange;
+
+    window.onload = function () {
+      if (typeof Chart === 'undefined') {
+        document.getElementById('analysisBox').textContent =
+          'Chart.js 未能加载，请检查网络后刷新页面。';
+        return;
+      }
+      setDefaultDateTime();
+      document.getElementById('recordTemp').addEventListener('input', autoSetStatusByTemp);
+      refreshAll();
+    };
+  })();
+  </script>
+</body>
+</html>
