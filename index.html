@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>家庭体温记录助手</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -255,6 +255,10 @@
       max-width: 100%;
     }
 
+    .table-wrap {
+      text-wrap: nowrap;
+    }
+
     .status-tag {
       display: inline-block;
       padding: 4px 8px;
@@ -279,9 +283,9 @@
     }
 
     .actions {
-      display: flex;
+      /* display: flex;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: wrap; */
     }
 
     .actions button {
@@ -529,8 +533,8 @@
 </head>
 <body>
   <div class="container">
-    <h1>🌡️ 家庭条件体温记录助手</h1>
-    <div class="subtitle">实时记录体温、管理成员档案、按时间查看趋势与健康分析（数据保存在本机浏览器）</div>
+    <h1>🌡️ 家庭体温记录助手</h1>
+    <!-- <div class="subtitle">实时记录体温、管理成员档案、按时间查看趋势与健康分析（数据存储在后端服务器）</div> -->
 
     <div class="grid">
       <!-- 左侧 -->
@@ -544,11 +548,11 @@
           <div class="row">
             <div>
               <label for="recordDate">记录日期</label>
-              <input type="date" id="recordDate" />
+              <input type="text" id="recordDate" />
             </div>
             <div>
               <label for="recordTime">记录时间</label>
-              <input type="time" id="recordTime" step="60" />
+              <input type="text" id="recordTime" step="60" />
             </div>
           </div>
 
@@ -558,21 +562,21 @@
               <input type="number" step="0.1" id="recordTemp" min="30" max="45" placeholder="例如：38.2" />
             </div>
             <div>
-              <label for="recordStatus">状态（随体温自动填写，可改）</label>
+              <label for="recordStatus">状态（自动填写，可改）</label>
               <select id="recordStatus">
-                <option value="正常">正常</option>
-                <option value="低热">低热</option>
-                <option value="高热">高热</option>
+                <option value="normal">正常</option>
+                <option value="low_fever">低热</option>
+                <option value="high_fever">高热</option>
               </select>
             </div>
           </div>
 
-          <div class="row">
+          <!-- <div class="row">
             <div>
               <label for="measureMethod">测量方式</label>
               <select id="measureMethod">
-                <option value="腋温">腋温</option>
-                <option value="耳温" selected>耳温</option>
+                <option value="ear" selected>耳温</option>
+                <option value="armpit">腋温</option>
                 <option value="额温">额温</option>
                 <option value="口温">口温</option>
                 <option value="肛温">肛温</option>
@@ -586,7 +590,7 @@
                 <option value="是">是</option>
               </select>
             </div>
-          </div>
+          </div> -->
 
           <label for="recordSymptoms">当时症状</label>
           <textarea id="recordSymptoms" placeholder="例如：咳嗽、怕冷、出汗、乏力等（可选）"></textarea>
@@ -600,11 +604,11 @@
           </div>
 
           <div class="footer-note">
-            规则：＜37.8℃ 正常；37.8℃~38.5℃ 低热；＞38.5℃ 高热。数据存于 localStorage，清除浏览器数据会丢失。
+            规则：＜37.8℃ 正常；37.8℃~38.5℃ 低热；＞38.5℃ 高热。
           </div>
         </div>
-
-          <div class="card" style="margin-top: 20px;">
+<!-- 
+        <div class="card" style="margin-top: 20px;">
           <h2>② 家庭成员</h2>
 
           <label for="memberName">成员姓名</label>
@@ -619,9 +623,9 @@
               <label for="memberGender">性别</label>
               <select id="memberGender">
                 <option value="">请选择</option>
-                <option value="男">男</option>
-                <option value="女">女</option>
-                <option value="其他">其他</option>
+                <option value="male">男</option>
+                <option value="female">女</option>
+                <option value="other">其他</option>
               </select>
             </div>
           </div>
@@ -638,9 +642,9 @@
           </div>
           <p class="small" id="memberEditHint" style="display:none;">正在编辑已有成员，保存将更新档案。</p>
 
-          <div class="small">已保存成员（点击姓名快速用于录入与图表；可编辑或删除）</div>
+          <div class="small" style="margin-top: 12px;">已保存成员（点击姓名快速用于录入与图表；可编辑或删除）</div>
           <div class="member-list" id="memberList"></div>
-        </div>
+        </div> -->
 
       </div>
 
@@ -648,7 +652,7 @@
       <div style="overflow: hidden;">
         <div class="card">
           <h2>③ 体温记录表</h2>
-          <p class="small" style="margin-top:-8px;">每页最多 5 条，按时间倒序。支持编辑、删除。</p>
+          <!-- <p class="small" style="margin-top:-8px;">每页最多 5 条，按时间倒序。支持编辑、删除。</p> -->
           <div class="table-wrap">
             <table>
               <thead>
@@ -658,8 +662,8 @@
                   <th>时间</th>
                   <th>℃</th>
                   <th>状态</th>
-                  <th>方式</th>
-                  <th>退烧药</th>
+                  <!-- <th>方式</th>
+                  <th>退烧药</th> -->
                   <th>症状</th>
                   <th>备注</th>
                   <th>操作</th>
@@ -736,24 +740,17 @@
   (function () {
     'use strict';
 
+    // ---------- API配置 ----------
+    // var API_BASE = 'http://localhost:8083/temperature';
+    var API_BASE = 'https://timeline.xhope.top/api/temperature';
+
     // ---------- 常量与阈值（℃）----------
     var TH_LOW = 37.8;
     var TH_HIGH = 38.5;
 
     // ---------- 状态 ----------
-    var LS_MEMBERS = 'familyMembers';
-    var LS_RECORDS = 'temperatureRecords';
-
     var members = [];
     var records = [];
-    try {
-      members = JSON.parse(localStorage.getItem(LS_MEMBERS) || '[]');
-      records = JSON.parse(localStorage.getItem(LS_RECORDS) || '[]');
-    } catch (e) {
-      members = [];
-      records = [];
-    }
-
     var currentPage = 1;
     var pageSize = 5;
     var editingRecordId = null;
@@ -762,54 +759,88 @@
     /** 自定义时间窗（由「应用」按钮设置）；null 表示跟随下拉框预设 */
     var customWindow = null;
 
+    // ---------- API辅助函数 ----------
+    function apiRequest(endpoint, options) {
+      var url = API_BASE + endpoint;
+      var defaultOptions = {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      };
+      var mergedOptions = Object.assign({}, defaultOptions, options);
+      return fetch(url, mergedOptions)
+        .then(function(response) {
+          if (!response.ok) {
+            throw new Error('API请求失败: ' + response.status + ' ' + response.statusText);
+          }
+          return response.json();
+        })
+        .then(function(data) {
+          if (!data.success) {
+            throw new Error(data.error ? data.error.message : 'API返回错误');
+          }
+          return data.data;
+        });
+    }
+
+    // ---------- 数据加载 ----------
+    function loadMembers() {
+      return apiRequest('/members')
+        .then(function(data) {
+          members = data.map(function(m) {
+            return {
+              id: m.id,
+              name: m.name,
+              age: m.age,
+              gender: m.gender,
+              condition: m.chronicConditions || '',
+              currentStatus: m.currentHealth || ''
+            };
+          });
+        })
+        .catch(function(error) {
+          console.error('加载成员失败:', error);
+          alert('加载成员数据失败，请检查后端服务是否运行。');
+          members = [];
+        });
+    }
+
+    function loadRecords(params) {
+      var query = params ? '?' + new URLSearchParams(params).toString() : '';
+      return apiRequest('/records' + query)
+        .then(function(data) {
+          records = data.map(function(r) {
+            return {
+              id: r.id,
+              memberId: r.memberId,
+              memberName: r.memberName,
+              recordDate: r.recordDate,
+              recordTime: r.recordTime,
+              recordDateTime: r.recordDateTime,
+              temp: r.temperature,
+              status: r.status,
+              // measureMethod: r.measurementMethod,
+              // medicineTaken: r.tookMedication ? '是' : '否',
+              symptoms: r.symptoms || '',
+              remarks: r.remarks || ''
+            };
+          });
+        })
+        .catch(function(error) {
+          console.error('加载记录失败:', error);
+          alert('加载体温记录失败，请检查后端服务是否运行。');
+          records = [];
+        });
+    }
+
+    function loadAllData() {
+      return Promise.all([loadMembers(), loadRecords()]);
+    }
+
     // ---------- 首次加载：演示数据 ----------
     function seedDemoIfEmpty() {
-      if (members.length > 0 || records.length > 0) return;
-
-      var now = Date.now();
-      var h = 3600000;
-      var m1 = { id: genId(), name: '演示-爸爸', age: '36', gender: '男', condition: '过敏性鼻炎', currentStatus: '略鼻塞' };
-      var m2 = { id: genId(), name: '演示-宝宝', age: '5', gender: '女', condition: '无', currentStatus: '精神尚可' };
-      members = [m1, m2];
-
-      function pushRec(memberName, hoursAgo, temp, note) {
-        var t = new Date(now - hoursAgo * h);
-        var d = t.toISOString().slice(0, 10);
-        var tm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-        records.push({
-          id: genId(),
-          memberName: memberName,
-          date: d,
-          time: tm,
-          dateTime: t.toISOString(),
-          temp: temp,
-          status: getStatusByTemp(temp),
-          measureMethod: '耳温',
-          medicineTaken: '否',
-          symptoms: '',
-          note: note || ''
-        });
-      }
-
-      pushRec(m1.name, 2, 37.2, '晨起');
-      pushRec(m1.name, 8, 37.9, '');
-      pushRec(m1.name, 14, 38.1, '');
-      pushRec(m1.name, 26, 36.9, '');
-      pushRec(m2.name, 1, 38.3, '');
-      pushRec(m2.name, 5, 37.6, '');
-      pushRec(m2.name, 11, 38.0, '');
-      pushRec(m2.name, 22, 36.8, '');
-
-      saveToLocal();
-    }
-
-    function genId() {
-      return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 10);
-    }
-
-    function saveToLocal() {
-      localStorage.setItem(LS_MEMBERS, JSON.stringify(members));
-      localStorage.setItem(LS_RECORDS, JSON.stringify(records));
+      // 数据现在来自后端API，不再需要本地演示数据
+      return Promise.resolve();
     }
 
     function memberById(id) {
@@ -833,62 +864,97 @@
         return;
       }
 
+      var memberData = {
+        name: name,
+        age: age ? parseInt(age) : null,
+        gender: gender || null,
+        chronicConditions: condition,
+        currentHealth: currentStatus
+      };
+
       if (editingMemberId) {
-        var ex = memberById(editingMemberId);
-        if (!ex) {
-          editingMemberId = null;
-        } else {
-          var conflict = members.find(function (m) {
-            return m.id !== editingMemberId && m.name === name;
-          });
-          if (conflict) {
-            alert('该姓名已被其他成员使用，请换一个姓名。');
-            return;
+        // 更新成员
+        apiRequest('/members/' + editingMemberId, {
+          method: 'PUT',
+          body: JSON.stringify(memberData)
+        })
+        .then(function(updatedMember) {
+          // 更新本地数据
+          var index = members.findIndex(function(m) { return m.id === editingMemberId; });
+          if (index !== -1) {
+            members[index] = {
+              id: updatedMember.id,
+              name: updatedMember.name,
+              age: updatedMember.age,
+              gender: updatedMember.gender,
+              condition: updatedMember.chronicConditions || '',
+              currentStatus: updatedMember.currentHealth || ''
+            };
           }
-          var oldName = ex.name;
-          ex.name = name;
-          ex.age = age;
-          ex.gender = gender;
-          ex.condition = condition;
-          ex.currentStatus = currentStatus;
-          if (oldName !== name) {
-            records.forEach(function (r) {
-              if (r.memberName === oldName) r.memberName = name;
-            });
-          }
-          saveToLocal();
           cancelMemberEdit();
           refreshAll();
           alert('成员档案已更新。');
-          return;
-        }
-      }
-
-      var dup = memberByName(name);
-      if (dup) {
-        dup.age = age;
-        dup.gender = gender;
-        dup.condition = condition;
-        dup.currentStatus = currentStatus;
-        saveToLocal();
-        refreshAll();
-        alert('同名成员已存在，已为您更新其档案。');
-        clearMemberFormOnly();
+        })
+        .catch(function(error) {
+          console.error('更新成员失败:', error);
+          alert('更新成员失败: ' + error.message);
+        });
         return;
       }
 
-      members.push({
-        id: genId(),
-        name: name,
-        age: age,
-        gender: gender,
-        condition: condition,
-        currentStatus: currentStatus
+      // 检查同名
+      var dup = memberByName(name);
+      if (dup) {
+        // 更新现有成员
+        apiRequest('/members/' + dup.id, {
+          method: 'PUT',
+          body: JSON.stringify(memberData)
+        })
+        .then(function(updatedMember) {
+          var index = members.findIndex(function(m) { return m.id === dup.id; });
+          if (index !== -1) {
+            members[index] = {
+              id: updatedMember.id,
+              name: updatedMember.name,
+              age: updatedMember.age,
+              gender: updatedMember.gender,
+              condition: updatedMember.chronicConditions || '',
+              currentStatus: updatedMember.currentHealth || ''
+            };
+          }
+          refreshAll();
+          alert('同名成员已存在，已为您更新其档案。');
+          clearMemberFormOnly();
+        })
+        .catch(function(error) {
+          console.error('更新成员失败:', error);
+          alert('更新成员失败: ' + error.message);
+        });
+        return;
+      }
+
+      // 创建新成员
+      apiRequest('/members', {
+        method: 'POST',
+        body: JSON.stringify(memberData)
+      })
+      .then(function(newMember) {
+        members.push({
+          id: newMember.id,
+          name: newMember.name,
+          age: newMember.age,
+          gender: newMember.gender,
+          condition: newMember.chronicConditions || '',
+          currentStatus: newMember.currentHealth || ''
+        });
+        refreshAll();
+        alert('成员已保存。');
+        clearMemberFormOnly();
+      })
+      .catch(function(error) {
+        console.error('创建成员失败:', error);
+        alert('创建成员失败: ' + error.message);
       });
-      saveToLocal();
-      refreshAll();
-      alert('成员已保存。');
-      clearMemberFormOnly();
     }
 
     function startEditMember(id) {
@@ -922,11 +988,23 @@
       var m = memberById(id);
       if (!m) return;
       if (!confirm('确定删除成员「' + m.name + '」？其全部体温记录将一并删除。')) return;
-      members = members.filter(function (x) { return x.id !== id; });
-      records = records.filter(function (r) { return r.memberName !== m.name; });
-      saveToLocal();
-      if (editingMemberId === id) cancelMemberEdit();
-      refreshAll();
+      
+      apiRequest('/members/' + id, {
+        method: 'DELETE'
+      })
+      .then(function() {
+        members = members.filter(function (x) { return x.id !== id; });
+        // 重新加载记录，因为删除成员时后端会自动删除相关记录
+        return loadRecords();
+      })
+      .then(function() {
+        if (editingMemberId === id) cancelMemberEdit();
+        refreshAll();
+      })
+      .catch(function(error) {
+        console.error('删除成员失败:', error);
+        alert('删除成员失败: ' + error.message);
+      });
     }
 
     function selectMemberForRecordAndChart(name) {
@@ -1029,9 +1107,9 @@
 
     // ---------- 体温：规则 ----------
     function getStatusByTemp(temp) {
-      if (temp < TH_LOW) return '正常';
-      if (temp <= TH_HIGH) return '低热';
-      return '高热';
+      if (temp < TH_LOW) return 'normal';
+      if (temp <= TH_HIGH) return 'low_fever';
+      return 'high_fever';
     }
 
     function getPointColorHex(temp) {
@@ -1051,8 +1129,8 @@
       var date = document.getElementById('recordDate').value;
       var time = document.getElementById('recordTime').value;
       var temp = parseFloat(document.getElementById('recordTemp').value, 10);
-      var measureMethod = document.getElementById('measureMethod').value || '耳温';
-      var medicineTaken = document.getElementById('medicineTaken').value || '否';
+      var measureMethod = 'ear'//document.getElementById('measureMethod').value || '耳温';
+      var medicineTaken = '否'//document.getElementById('medicineTaken').value || '否';
       var symptoms = document.getElementById('recordSymptoms').value.trim();
       var note = document.getElementById('recordNote').value.trim();
 
@@ -1069,6 +1147,12 @@
         return;
       }
 
+      var member = memberByName(memberName);
+      if (!member) {
+        alert('选择的成员不存在');
+        return;
+      }
+
       var status = getStatusByTemp(temp);
       document.getElementById('recordStatus').value = status;
 
@@ -1079,37 +1163,83 @@
       }
 
       var recordData = {
-        id: editingRecordId || genId(),
-        memberName: memberName,
-        date: date,
-        time: time.length === 5 ? time : time.slice(0, 5),
-        dateTime: dateTime.toISOString(),
-        temp: temp,
-        status: status,
-        measureMethod: measureMethod,
-        medicineTaken: medicineTaken,
+        memberId: member.id,
+        recordDate: date,
+        recordTime: time.length === 5 ? time : time.slice(0, 5),
+        temperature: temp,
+        measurementMethod: measureMethod,
+        tookMedication: medicineTaken === '是',
         symptoms: symptoms,
-        note: note
+        remarks: note
       };
 
+      var promise;
       if (editingRecordId) {
-        var idx = records.findIndex(function (r) { return r.id === editingRecordId; });
-        if (idx !== -1) records[idx] = recordData;
-        alert('记录已更新。');
+        // 更新记录
+        promise = apiRequest('/records/' + editingRecordId, {
+          method: 'PUT',
+          body: JSON.stringify(recordData)
+        })
+        .then(function(updatedRecord) {
+          // 更新本地记录
+          var idx = records.findIndex(function (r) { return r.id === editingRecordId; });
+          if (idx !== -1) {
+            records[idx] = {
+              id: updatedRecord.id,
+              memberId: updatedRecord.memberId,
+              memberName: updatedRecord.memberName,
+              date: updatedRecord.date,
+              time: updatedRecord.time,
+              dateTime: updatedRecord.dateTime,
+              temp: updatedRecord.temperature,
+              status: updatedRecord.status,
+              // measureMethod: updatedRecord.measurementMethod,
+              // medicineTaken: updatedRecord.tookMedication ? '是' : '否',
+              symptoms: updatedRecord.symptoms || '',
+              remarks: updatedRecord.notes || ''
+            };
+          }
+          alert('记录已更新。');
+        });
       } else {
-        records.push(recordData);
-        alert('体温已保存。');
+        // 创建新记录
+        promise = apiRequest('/records', {
+          method: 'POST',
+          body: JSON.stringify(recordData)
+        })
+        .then(function(newRecord) {
+          records.push({
+            id: newRecord.id,
+            memberId: newRecord.memberId,
+            memberName: newRecord.memberName,
+            date: newRecord.date,
+            time: newRecord.time,
+            dateTime: newRecord.dateTime,
+            temp: newRecord.temperature,
+            status: newRecord.status,
+            // measureMethod: newRecord.measurementMethod,
+            // medicineTaken: newRecord.tookMedication ? '是' : '否',
+            symptoms: newRecord.symptoms || '',
+            remarks: newRecord.notes || ''
+          });
+          alert('体温已保存。');
+        });
       }
 
-      records.sort(function (a, b) {
-        return new Date(b.dateTime) - new Date(a.dateTime);
+      promise
+      .then(function() {
+        records.sort(function (a, b) {
+          return new Date(b.dateTime) - new Date(a.dateTime);
+        });
+        editingRecordId = null;
+        currentPage = 1;
+        refreshAll();
+        resetRecordForm();
+      })
+      .catch(function(error) {
+        console.error('保存记录失败:', error);
+        alert('保存记录失败: ' + error.message);
       });
-
-      saveToLocal();
-      editingRecordId = null;
-      currentPage = 1;
-      refreshAll();
-      resetRecordForm();
     }
 
     function resetRecordForm() {
@@ -1117,8 +1247,8 @@
       setDefaultDateTime();
       document.getElementById('recordTemp').value = '';
       document.getElementById('recordStatus').value = '正常';
-      document.getElementById('measureMethod').value = '耳温';
-      document.getElementById('medicineTaken').value = '否';
+      // document.getElementById('measureMethod').value = '耳温';
+      // document.getElementById('medicineTaken').value = '否';
       document.getElementById('recordSymptoms').value = '';
       document.getElementById('recordNote').value = '';
     }
@@ -1128,26 +1258,35 @@
       if (!record) return;
       editingRecordId = id;
       document.getElementById('recordMember').value = record.memberName;
-      document.getElementById('recordDate').value = record.date;
-      document.getElementById('recordTime').value = record.time.length === 5 ? record.time : record.time.slice(0, 5);
+      document.getElementById('recordDate').value = record.recordDate;
+      document.getElementById('recordTime').value = record.recordTime.length === 5 ? record.recordTime : record.recordTime.slice(0, 5);
       document.getElementById('recordTemp').value = record.temp;
       document.getElementById('recordStatus').value = record.status;
-      document.getElementById('measureMethod').value = record.measureMethod || '耳温';
-      document.getElementById('medicineTaken').value = record.medicineTaken || '否';
+      // document.getElementById('measureMethod').value = record.measureMethod || '耳温';
+      // document.getElementById('medicineTaken').value = record.medicineTaken || '否';
       document.getElementById('recordSymptoms').value = record.symptoms || '';
-      document.getElementById('recordNote').value = record.note || '';
+      document.getElementById('recordNote').value = record.remarks || '';
       autoSetStatusByTemp();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function deleteRecord(id) {
       if (!confirm('确定删除这条记录？')) return;
-      records = records.filter(function (r) { return r.id !== id; });
-      saveToLocal();
-      var totalPages = Math.max(1, Math.ceil(records.length / pageSize));
-      if (currentPage > totalPages) currentPage = totalPages;
-      renderTable();
-      renderChartAndAnalysis();
+      
+      apiRequest('/records/' + id, {
+        method: 'DELETE'
+      })
+      .then(function() {
+        records = records.filter(function (r) { return r.id !== id; });
+        var totalPages = Math.max(1, Math.ceil(records.length / pageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+        renderTable();
+        renderChartAndAnalysis();
+      })
+      .catch(function(error) {
+        console.error('删除记录失败:', error);
+        alert('删除记录失败: ' + error.message);
+      });
     }
 
     // ---------- 表格 ----------
@@ -1187,8 +1326,8 @@
         }
 
         tr.appendChild(tdText(record.memberName));
-        tr.appendChild(tdText(record.date));
-        tr.appendChild(tdText(record.time));
+        tr.appendChild(tdText(record.recordDate));
+        tr.appendChild(tdText(record.recordTime));
         var tdT = document.createElement('td');
         var strong = document.createElement('strong');
         strong.textContent = Number(record.temp).toFixed(1) + '℃';
@@ -1198,17 +1337,19 @@
         var tdSt = document.createElement('td');
         var tag = document.createElement('span');
         tag.className = 'status-tag ' + (
-          record.status === '正常' ? 'status-normal' :
-          record.status === '低热' ? 'status-low' : 'status-high'
+          record.status === 'normal' ? 'status-normal' :
+          record.status === 'low_fever' ? 'status-low' : 'status-high'
         );
-        tag.textContent = record.status;
+        tag.textContent = record.status === 'normal' ? '正常' :
+          record.status === 'low_fever' ? '低热' : '高热';
+
         tdSt.appendChild(tag);
         tr.appendChild(tdSt);
 
-        tr.appendChild(tdText(record.measureMethod || '耳温'));
-        tr.appendChild(tdText(record.medicineTaken || '否'));
+        // tr.appendChild(tdText('耳温'));
+        // tr.appendChild(tdText(record.medicineTaken || '否'));
         tr.appendChild(tdText(record.symptoms || '—'));
-        tr.appendChild(tdText(record.note || '—'));
+        tr.appendChild(tdText(record.remarks || '—'));
 
         var tdAct = document.createElement('td');
         var div = document.createElement('div');
@@ -1217,6 +1358,7 @@
         var b1 = document.createElement('button');
         b1.type = 'button';
         b1.textContent = '编辑';
+        b1.style.marginRight = '8px';
         b1.onclick = function () { editRecord(record.id); };
 
         var b2 = document.createElement('button');
@@ -1305,50 +1447,6 @@
       renderChartAndAnalysis();
     }
 
-    /**
-     * 按成员名 + 时间范围筛选记录（升序，用于折线图）
-     */
-    function getFilteredRecordsForChart(memberName, rangeKey) {
-      var list = records.filter(function (r) {
-        return r.memberName === memberName;
-      }).sort(function (a, b) {
-        return new Date(a.dateTime) - new Date(b.dateTime);
-      });
-
-      if (rangeKey === 'all') return list;
-
-      var now = new Date();
-
-      if (rangeKey === 'custom' && customWindow) {
-        var ws = customWindow.start.getTime();
-        var we = customWindow.end.getTime();
-        return list.filter(function (r) {
-          var t = new Date(r.dateTime).getTime();
-          return t >= ws && t <= we;
-        });
-      }
-
-      if (rangeKey === 'custom' && !customWindow) {
-        return list.filter(function (r) {
-          return new Date(r.dateTime) >= new Date(now.getTime() - 12 * 3600000);
-        });
-      }
-
-      var ms = 0;
-      switch (rangeKey) {
-        case '12h': ms = 12 * 3600000; break;
-        case '1d': ms = 24 * 3600000; break;
-        case '7d': ms = 7 * 86400000; break;
-        case '30d': ms = 30 * 86400000; break;
-        case '365d': ms = 365 * 86400000; break;
-        default: ms = 12 * 3600000;
-      }
-      var threshold = now.getTime() - ms;
-      return list.filter(function (r) {
-        return new Date(r.dateTime).getTime() >= threshold;
-      });
-    }
-
     /** 折线段颜色：取相邻两点温度的较高者 */
     function segmentBorderColor(ctx) {
       var p0 = ctx.p0.parsed;
@@ -1390,185 +1488,147 @@
         return;
       }
 
-      highlightActiveInList(memberName);
-
-      var data = getFilteredRecordsForChart(memberName, rangeKey);
-
-      if (data.length === 0) {
+      var member = memberByName(memberName);
+      if (!member) {
         destroyChart();
-        setChartOverlay(true, '当前时间范围内暂无记录，请录入体温或调整范围。');
-        document.getElementById('analysisBox').innerHTML =
-          '【' + memberName + '】在当前所选时间范围内暂无体温数据。';
+        setChartOverlay(true, '选择的成员不存在。');
+        document.getElementById('analysisBox').innerHTML = '选择的成员不存在。';
         return;
       }
 
-      setChartOverlay(false, '');
+      highlightActiveInList(memberName);
 
-      var labels = data.map(function (r) {
-        return r.date + ' ' + r.time;
-      });
-      var temps = data.map(function (r) { return r.temp; });
-      var pointColors = temps.map(getPointColorHex);
+      // 使用API获取趋势数据
+      var params = { memberId: member.id };
+      if (rangeKey !== 'all') {
+        var now = new Date();
+        var startDate;
+        switch (rangeKey) {
+          case '12h':
+            startDate = new Date(now.getTime() - 12 * 60 * 60 * 1000);
+            break;
+          case '1d':
+            startDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+            break;
+          case '7d':
+            startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            break;
+          case '30d':
+            startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+            break;
+          case '365d':
+            startDate = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+            break;
+          case 'custom':
+            if (customWindow) {
+              startDate = customWindow.start;
+            }
+            break;
+        }
+        if (startDate) {
+          params.startDate = startDate.toISOString().slice(0, 10);
+          params.endDate = now.toISOString().slice(0, 10);
+        }
+      }
 
-      var canvas = document.getElementById('tempChart');
-      var ctx = canvas.getContext('2d');
-      destroyChart();
+      apiRequest('/analytics/temperature-trend?' + new URLSearchParams(params).toString())
+      .then(function(response) {
+        var data = response.records || [];
+        
+        if (data.length === 0) {
+          destroyChart();
+          setChartOverlay(true, '当前时间范围内暂无记录，请录入体温或调整范围。');
+          document.getElementById('analysisBox').innerHTML =
+            '【' + memberName + '】在当前所选时间范围内暂无体温数据。';
+          return;
+        }
 
-      tempChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: labels,
-          datasets: [{
-            label: memberName + ' 体温（℃）',
-            data: temps,
-            borderColor: '#64748b',
-            borderWidth: 2,
-            tension: 0.25,
-            pointRadius: 6,
-            pointHoverRadius: 8,
-            pointBackgroundColor: pointColors,
-            pointBorderColor: pointColors,
-            segment: {
-              borderColor: function (c) {
-                return segmentBorderColor(c);
-              }
-            },
-            fill: false
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: true },
-            tooltip: {
-              callbacks: {
-                afterLabel: function (context) {
-                  var i = context.dataIndex;
-                  var r = data[i];
-                  if (!r) return '';
-                  return [
-                    '状态：' + r.status,
-                    '方式：' + (r.measureMethod || '耳温'),
-                    '退烧药：' + (r.medicineTaken || '否'),
-                    '症状：' + (r.symptoms || '—')
-                  ];
+        setChartOverlay(false, '');
+
+        var labels = data.map(function (r) {
+          return r.date + ' ' + r.time;
+        });
+        var temps = data.map(function (r) { return r.temperature; });
+        var pointColors = temps.map(getPointColorHex);
+
+        var canvas = document.getElementById('tempChart');
+        var ctx = canvas.getContext('2d');
+        destroyChart();
+
+        tempChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: memberName + ' 体温（℃）',
+              data: temps,
+              borderColor: '#64748b',
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: pointColors,
+              segment: {
+                borderColor: function (c) {
+                  return segmentBorderColor(c);
+                }
+              },
+              fill: false
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: true },
+              tooltip: {
+                callbacks: {
+                  afterLabel: function (context) {
+                    var i = context.dataIndex;
+                    var r = data[i];
+                    if (!r) return '';
+                    return [
+                      '状态：' + r.status,
+                      // '方式：' + (r.measurementMethod || '耳温'),
+                      // '退烧药：' + (r.tookMedication ? '是' : '否'),
+                      '症状：' + (r.symptoms || '—')
+                    ];
+                  }
                 }
               }
-            }
-          },
-          scales: {
-            y: {
-              suggestedMin: Math.min.apply(null, temps) - 0.6,
-              suggestedMax: Math.max.apply(null, temps) + 0.6,
-              title: { display: true, text: '体温（℃）' }
             },
-            x: {
-              ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+            scales: {
+              y: {
+                suggestedMin: Math.min.apply(null, temps) - 0.6,
+                suggestedMax: Math.max.apply(null, temps) + 0.6,
+                title: { display: true, text: '体温（℃）' }
+              },
+              x: {
+                ticks: { maxRotation: 45, minRotation: 0, autoSkip: true, maxTicksLimit: 8 }
+              }
             }
           }
-        }
+        });
+
+        // 获取健康摘要
+        return apiRequest('/analytics/health-summary?' + new URLSearchParams({ memberId: member.id, days: 30 }).toString())
+        .then(function(summary) {
+          renderAnalysisFromAPI(memberName, data, rangeKey, summary);
+        });
+      })
+      .catch(function(error) {
+        console.error('获取趋势数据失败:', error);
+        destroyChart();
+        setChartOverlay(true, '加载数据失败，请检查后端服务。');
+        document.getElementById('analysisBox').innerHTML = '加载数据失败，请检查后端服务。';
       });
-
-      renderAnalysis(memberName, data, rangeKey);
     }
 
-    // ---------- 分析：趋势、波动、发热程度 ----------
-    function regressionSlopePerHour(temps, dates) {
-      var n = temps.length;
-      if (n < 2) return 0;
-      var t0 = dates[0].getTime();
-      var xs = dates.map(function (d) { return (d.getTime() - t0) / 3600000; });
-      var sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-      for (var i = 0; i < n; i++) {
-        sumX += xs[i];
-        sumY += temps[i];
-        sumXY += xs[i] * temps[i];
-        sumXX += xs[i] * xs[i];
-      }
-      var denom = n * sumXX - sumX * sumX;
-      if (Math.abs(denom) < 1e-9) return 0;
-      return (n * sumXY - sumX * sumY) / denom;
-    }
-
-    function stdDev(arr) {
-      if (arr.length < 2) return 0;
-      var mean = arr.reduce(function (a, b) { return a + b; }, 0) / arr.length;
-      var v = arr.reduce(function (s, x) { return s + (x - mean) * (x - mean); }, 0) / (arr.length - 1);
-      return Math.sqrt(v);
-    }
-
-    function renderAnalysis(memberName, data, rangeKey) {
+    function renderAnalysisFromAPI(memberName, data, rangeKey, summary) {
       var member = members.find(function (m) { return m.name === memberName; });
       var box = document.getElementById('analysisBox');
-
-      var temps = data.map(function (r) { return r.temp; });
-      var dates = data.map(function (r) { return new Date(r.dateTime); });
-      var maxTemp = Math.max.apply(null, temps);
-      var minTemp = Math.min.apply(null, temps);
-      var avgTemp = (temps.reduce(function (a, b) { return a + b; }, 0) / temps.length).toFixed(2);
-
-      var latest = data[data.length - 1];
-      var highFeverCount = temps.filter(function (t) { return t > TH_HIGH; }).length;
-      var lowFeverCount = temps.filter(function (t) { return t >= TH_LOW && t <= TH_HIGH; }).length;
-      var normalCount = temps.filter(function (t) { return t < TH_LOW; }).length;
-
-      var slope = regressionSlopePerHour(temps, dates);
-      var sd = stdDev(temps);
-
-      var patternDetail = '';
-      if (temps.length < 2) {
-        patternDetail = '区间内仅有 1 次测量，尚不足以判断波动或连续趋势。';
-      } else if (sd >= 0.35 && Math.abs(slope) < 0.08) {
-        patternDetail =
-          '体温在区间内波动较明显（标准差约 ' + sd.toFixed(2) + '℃），整体升降不突出，属<strong>波动型</strong>。';
-      } else if (slope > 0.12) {
-        patternDetail =
-          '整体呈<strong>上升</strong>趋势（约 ' + slope.toFixed(2) + ' ℃/小时），需继续观察是否持续发热。';
-      } else if (slope < -0.12) {
-        patternDetail =
-          '整体呈<strong>下降 / 好转</strong>趋势（约 ' + Math.abs(slope).toFixed(2) + ' ℃/小时），若辅以精神状态改善更积极。';
-      } else {
-        patternDetail =
-          '体温变化幅度相对<strong>平稳</strong>，未出现剧烈持续升/降。';
-      }
-
-      var overviewTrend = '';
-      if (temps.length >= 2) {
-        var diff = temps[temps.length - 1] - temps[0];
-        if (diff >= 0.4) overviewTrend = '从区间首条到末条：总体<strong>走高</strong>。';
-        else if (diff <= -0.4) overviewTrend = '从区间首条到末条：总体<strong>走低</strong>。';
-        else overviewTrend = '从区间首条到末条：高低变化<strong>不大</strong>。';
-      }
-
-      var feverLevel = '';
-      if (maxTemp < TH_LOW) {
-        feverLevel = '本区间内峰值仍属<strong>正常体温</strong>，未见发热档。';
-      } else if (maxTemp <= TH_HIGH) {
-        feverLevel =
-          '曾出现<strong>低热</strong>（峰值 ' + maxTemp.toFixed(1) + '℃），注意休息与补水，观察症状变化。';
-      } else {
-        feverLevel =
-          '曾达到<strong>高热</strong>（峰值 ' + maxTemp.toFixed(1) + '℃），若持续或精神差请及时就医评估。';
-      }
-
-      var warning = '';
-      if (maxTemp > 39) {
-        warning = '<div class="danger-text">⚠️ 峰值超过 39℃，属于较高热，请密切观察并视情况就医。</div>';
-      } else if (maxTemp > TH_HIGH) {
-        warning = '<div class="warning-text">⚠️ 存在高热记录，请关注饮水、呼吸、意识及退热措施效果。</div>';
-      } else {
-        warning = '<div class="success-text">✓ 所选范围内未见超过 38.5℃ 的高热峰值。</div>';
-      }
-
-      var medNote = '';
-      var lm = latest.medicineTaken || '否';
-      if (lm === '是') {
-        medNote = '最近一次记录为<strong>已服退烧药</strong>，读数可能受药物影响，请结合服药时间解读。';
-      } else {
-        medNote = '最近一次为<strong>未服退烧药</strong>（或未标注为已服），更接近自然状态下体温参考。';
-      }
 
       var rangeTextMap = {
         '12h': '近 12 小时',
@@ -1584,25 +1644,26 @@
       if (member) {
         memberInfo =
           '<div><strong>档案摘要：</strong>' +
-          member.name + '，' + (member.age || '—') + ' 岁，' + (member.gender || '—') +
+          member.name + '，' + (member.age || '—') + ' 岁，' + (member.gender === 'male' ? '男' : '女') +
           '；慢性病：' + (member.condition || '无/未填') +
           '；当前状况：' + (member.currentStatus || '无/未填') +
           '。</div>';
       }
 
-      box.innerHTML =
+      var analysisHtml = 
         '<div><strong>【' + memberName + '】' + (rangeTextMap[rangeKey] || '当前范围') + ' — 健康分析</strong></div>' +
         memberInfo +
-        '<div>共 <strong>' + data.length + '</strong> 条记录；最新 <strong>' + latest.temp.toFixed(1) + '℃</strong>（' + latest.date + ' ' + latest.time + '）。</div>' +
-        '<div><strong>最高</strong> ' + maxTemp.toFixed(1) + '℃ ｜ <strong>最低</strong> ' + minTemp.toFixed(1) + '℃ ｜ <strong>平均</strong> ' + avgTemp + '℃</div>' +
-        '<div>正常 ' + normalCount + ' 次 ｜ 低热 ' + lowFeverCount + ' 次 ｜ 高热 ' + highFeverCount + ' 次</div>' +
-        '<div>' + overviewTrend + '</div>' +
-        '<div><strong>模式判断：</strong>' + patternDetail + '</div>' +
-        '<div><strong>发热情况：</strong>' + feverLevel + '</div>' +
-        '<div>最近测量方式：<strong>' + (latest.measureMethod || '耳温') + '</strong>；退烧药：<strong>' + (latest.medicineTaken || '否') + '</strong></div>' +
-        '<div>' + medNote + '</div>' +
-        warning +
-        '<div style="margin-top:10px;color:#6b7280;font-size:13px;">提示：以上仅为家庭记录辅助说明，不能替代医生诊疗。</div>';
+        '<div>共 <strong>' + summary.totalRecords + '</strong> 条记录；平均体温 <strong>' + summary.averageTemperature.toFixed(1) + '℃</strong></div>' +
+        '<div>正常 ' + summary.normalCount + ' 次 ｜ 低热 ' + summary.lowFeverCount + ' 次 ｜ 高热 ' + summary.highFeverCount + ' 次</div>' +
+        '<div><strong>趋势：</strong>' + (summary.trend === 'stable' ? '稳定' : summary.trend === 'increasing' ? '上升' : '下降') + '</div>';
+
+      if (summary.recommendations && summary.recommendations.length > 0) {
+        analysisHtml += '<div><strong>建议：</strong>' + summary.recommendations.join('；') + '</div>';
+      }
+
+      analysisHtml += '<div style="margin-top:10px;color:#6b7280;font-size:13px;">提示：以上仅为家庭记录辅助说明，不能替代医生诊疗。</div>';
+
+      box.innerHTML = analysisHtml;
     }
 
     // ---------- 初始化 ----------
@@ -1614,15 +1675,21 @@
     }
 
     function refreshAll() {
-      seedDemoIfEmpty();
-      refreshMemberSelects();
-      renderMemberList();
-      renderTable();
-      var sel = document.getElementById('timeRange').value;
-      var panel = document.getElementById('customRangePanel');
-      if (sel === 'custom') panel.classList.add('visible');
-      else panel.classList.remove('visible');
-      renderChartAndAnalysis();
+      loadAllData()
+      .then(function() {
+        refreshMemberSelects();
+        // renderMemberList();
+        renderTable();
+        var sel = document.getElementById('timeRange').value;
+        var panel = document.getElementById('customRangePanel');
+        if (sel === 'custom') panel.classList.add('visible');
+        else panel.classList.remove('visible');
+        renderChartAndAnalysis();
+      })
+      .catch(function(error) {
+        console.error('刷新数据失败:', error);
+        alert('加载数据失败，请检查后端服务是否运行。');
+      });
     }
 
     window.saveMember = saveMember;
